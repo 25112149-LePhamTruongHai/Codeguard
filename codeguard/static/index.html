@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CodeGuard: mô phỏng lỗi</title>
+<style>
+:root{--ink:#14306b;--paper:#fbfcff;--rule:#c5d0ea;--red:#c4262e;--ok:#17704a;color-scheme:light}
+body{font:16px/1.5 "Segoe UI",sans-serif;color:var(--ink);background:var(--paper);max-width:46rem;margin:auto;padding:1.5rem}
+h1,h2{font-family:Cambria,Georgia,serif}
+h2{border-top:2px solid var(--ink);padding-top:.8rem;margin-top:2rem}
+input,select,button{font:inherit;color:inherit;padding:.4rem .6rem;border:1px solid var(--rule);background:#fff}
+button{cursor:pointer;border-color:var(--ink)}
+.cells{display:flex;flex-wrap:wrap;gap:3px;margin:.8rem 0}
+.cells button{min-width:2.7rem;font-family:Consolas,monospace}
+.cells .bad{color:var(--red);border:2px solid var(--red);text-decoration:underline wavy}
+output{display:block;min-height:1.5rem;font-weight:600}
+.ok{color:var(--ok)}.err{color:var(--red)}
+</style></head><body>
+<h1>CodeGuard</h1>
+<p>Tạo lỗi rồi xem mã phát hiện hay sửa được không. <a href="/docs">Tài liệu API</a></p>
+
+<h2>Mã định danh</h2>
+<select id="scheme" aria-label="Hệ mã"><option>isbn10</option><option>isbn13</option><option>ean13</option><option>luhn</option><option>iban</option><option>verhoeff</option><option>issn</option></select>
+<input id="code" value="0306406152" aria-label="Mã" size="28">
+<button onclick="check()">Kiểm tra</button>
+<output id="o1"></output>
+
+<h2>Hamming (8,4)</h2>
+<input id="nib" type="number" min="0" max="15" value="11" aria-label="Dữ liệu 0 đến 15">
+<button onclick="hEnc()">Mã hóa</button>
+<p>Bấm vào bit để lật (vị trí 1 đến 8).</p>
+<div class="cells" id="bits"></div>
+<button onclick="hDec()">Giải mã</button>
+<output id="o2"></output>
+
+<h2>Reed–Solomon</h2>
+<input id="msg" value="Xin chào VJU" aria-label="Thông điệp" size="28">
+<button onclick="rEnc()">Mã hóa</button>
+<p>Bấm vào byte để làm hỏng. Với 10 byte sửa lỗi, sửa được tối đa 5 byte.</p>
+<div class="cells" id="bytes"></div>
+<button onclick="rDec()">Sửa lỗi</button>
+<output id="o3"></output>
+
+<script>
+const $=id=>document.getElementById(id);
+async function post(url,body){
+  const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  const j=await r.json();
+  if(!r.ok) throw Error(typeof j.detail==="string"?j.detail:"Dữ liệu nhập không hợp lệ");
+  return j;
+}
+function say(id,text,ok){$(id).textContent=text;$(id).className=ok?"ok":"err"}
+async function run(id,fn){try{await fn()}catch(e){say(id,e.message,false)}}
+const check=()=>run("o1",async()=>{
+  const {valid}=await post("/api/check",{scheme:$("scheme").value,code:$("code").value});
+  say("o1",valid?"Mã hợp lệ":"Mã không hợp lệ",valid);
+});
+let orig=[],cur=[],rorig=[],rcur=[];
+function draw(box,a,o,fmt,flip){
+  $(box).replaceChildren(...a.map((v,i)=>{
+    const b=document.createElement("button");
+    b.textContent=fmt(v);b.className=v!==o[i]?"bad":"";
+    b.onclick=()=>{a[i]=flip(v,o[i]);draw(box,a,o,fmt,flip)};
+    return b;
+  }));
+}
+const drawH=()=>draw("bits",cur,orig,String,v=>v^1);
+const drawR=()=>draw("bytes",rcur,rorig,v=>v.toString(16).padStart(2,"0"),(v,o)=>v===o?v^255:o);
+const hEnc=()=>run("o2",async()=>{
+  const {word}=await post("/api/hamming/encode",{value:+$("nib").value});
+  orig=[...Array(8)].map((_,i)=>word>>i&1);cur=[...orig];drawH();say("o2","",true);
+});
+const hDec=()=>run("o2",async()=>{
+  const r=await post("/api/hamming/decode",{value:cur.reduce((s,b,i)=>s|b<<i,0)});
+  say("o2",`Dữ liệu: ${r.data}. `+(r.position?`Đã sửa bit ở vị trí ${r.position}.`:"Không phát hiện lỗi."),true);
+});
+const rEnc=()=>run("o3",async()=>{
+  const {word}=await post("/api/rs/encode",{text:$("msg").value});
+  rorig=word;rcur=[...word];drawR();say("o3","",true);
+});
+const rDec=()=>run("o3",async()=>{
+  const {text}=await post("/api/rs/decode",{word:rcur,nsym:10});
+  say("o3","Khôi phục được: "+text,true);
+});
+hEnc();rEnc();
+</script></body></html>

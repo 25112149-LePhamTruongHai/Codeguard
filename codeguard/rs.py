@@ -28,7 +28,6 @@ def div(a: int, b: int) -> int:
     return EXP[LOG[a] - LOG[b] + 255] if a else 0
 
 
-# Các hàm đa thức dưới đây lưu hệ số từ bậc THẤP đến cao (trừ generator dùng khi mã hóa).
 def _poly_mul(p, q):
     r = [0] * (len(p) + len(q) - 1)
     for i, a in enumerate(p):
@@ -123,7 +122,6 @@ def decode(word: bytes, nsym: int, erasures=()) -> bytes:
     if len(found) != length:
         raise RSError("không sửa được")
 
-    # Công thức Forney
     omega = _poly_mul(s, lam)[:nsym]
     deriv = [lam[i] if i % 2 else 0 for i in range(1, len(lam))]
     out = bytearray(word)

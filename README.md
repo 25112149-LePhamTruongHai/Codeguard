@@ -75,15 +75,7 @@ GitHub Actions (`.github/workflows/ci.yml`) chạy mypy, kiểm thử, đo độ
 lean lean/ISBN10.lean
 ```
 
-## Tài liệu và dữ liệu
-
-- Tài liệu thư viện: `.venv\Scripts\python -m pdoc codeguard -o docs`, mở `docs/index.html`.
-- Nguồn dữ liệu và giấy phép: `DATA.md`.
-- Phiên bản phụ thuộc: `requirements.txt`.
-
-## Giới hạn
-
-- Chữ số kiểm tra và CRC chỉ phát hiện lỗi ngẫu nhiên, không chống giả mạo.
-- IBAN chưa kiểm tra cấu trúc chi tiết của BBAN.
-- Module QR sinh chuỗi byte, chưa vẽ mã QR.
-- Tốc độ CRC đạt yêu cầu ở bản Numba; bản Python thuần chậm hơn nhiều.
+## Tài liệu thư viện: 
+```
+.venv\Scripts\python -m pdoc codeguard -o docs`, mở `docs/index.html`.
+```

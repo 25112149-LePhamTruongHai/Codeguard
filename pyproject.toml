@@ -9,10 +9,15 @@ requires-python = ">=3.10"
 
 [project.optional-dependencies]
 web = ["fastapi", "uvicorn"]
-dev = ["pytest", "pytest-cov", "httpx", "reedsolo", "segno", "pdoc", "crccheck", "crcmod"]
+dev = ["pytest", "pytest-cov", "httpx", "reedsolo", "segno", "pdoc", "crccheck", "crcmod", "hypothesis", "mypy"]
+fast = ["numba", "numpy"]
 
 [tool.setuptools]
 packages = ["codeguard"]
 
 [tool.setuptools.package-data]
 codeguard = ["static/*.html"]
+
+[tool.mypy]
+packages = ["codeguard"]
+ignore_missing_imports = true

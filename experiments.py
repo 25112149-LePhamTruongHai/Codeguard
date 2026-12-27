@@ -3,13 +3,10 @@
 Kết quả được in ra và lưu vào thư mục results/.
 """
 import argparse
-import importlib
-import os
 import platform
 import random
 import string
 import time
-import timeit
 import zlib
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -127,25 +124,17 @@ def n2(quick):
     except ImportError:
         out += ["Chưa cài crccheck: bỏ qua phần các mô hình RevEng.", ""]
 
-    data = os.urandom(1 << (18 if quick else 22))
-    funcs = {"bảng tra byte": CRC32.table, "slicing-by-8": CRC32.slicing8, "zlib.crc32": zlib.crc32}
     try:
-        import crcmod.predefined
-        try:
-            importlib.import_module("crcmod._crcfunext")
-            label = "crcmod (lõi C)"
-        except ImportError:
-            label = "crcmod (thuần Python)"
-        funcs[label] = crcmod.predefined.mkPredefinedCrcFun("crc-32")
+        from codeguard import fast
+        random.seed(2)
+        bad = 0
+        for _ in range(total):
+            data = random.randbytes(random.randrange(65))
+            bad += fast.slicing8(CRC32, data) != zlib.crc32(data)
+        out += [f"Bản Numba (slicing-by-8) so với zlib trên {total} chuỗi: lệch {bad}.", ""]
     except ImportError:
-        out += ["Chưa cài crcmod: bỏ qua so sánh.", ""]
-    speed = {}
-    for name, f in funcs.items():
-        assert f(data) == zlib.crc32(data)
-        speed[name] = len(data) / 1e6 / min(timeit.repeat(lambda: f(data), number=1, repeat=3))
-    out += ["| Cài đặt | MB/s | So với zlib |", "|---|---|---|"]
-    out += [f"| {k} | {v:.1f} | {v / speed['zlib.crc32']:.4f} |" for k, v in speed.items()]
-    out += ["", f"slicing-by-8 / bảng tra = {speed['slicing-by-8'] / speed['bảng tra byte']:.2f} lần (đề yêu cầu >= 2)."]
+        out += ["Chưa cài numba.", ""]
+    out += ["Số đo tốc độ: xem results/n2_bench.md (python bench.py)."]
     save("n2", out)
 
 

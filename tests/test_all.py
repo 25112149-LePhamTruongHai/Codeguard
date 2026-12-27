@@ -96,3 +96,10 @@ def test_crc_zlib():
     for _ in range(1000):
         data = os.urandom(random.randrange(100))
         assert CRC32.table(data) == zlib.crc32(data)
+
+
+@pytest.mark.parametrize("call", [lambda: hamming.encode(16), lambda: hamming.encode(-1),
+                                  lambda: hamming.decode(128), lambda: hamming.decode(256, True)])
+def test_hamming_bounds(call):
+    with pytest.raises(ValueError):
+        call()

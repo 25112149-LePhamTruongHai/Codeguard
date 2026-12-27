@@ -56,3 +56,17 @@ def test_match_reedsolo():
     for _ in range(200):
         data = os.urandom(223)
         assert rs.encode(data, 32) == bytes(codec.encode(data))
+
+
+def test_invalid_input():
+    with pytest.raises(ZeroDivisionError):
+        rs.div(1, 0)
+    with pytest.raises(ValueError):
+        rs.parity(bytes(250), 10)
+    word = rs.encode(b"abc", 4)
+    with pytest.raises(ValueError):
+        rs.decode(word, 0)
+    with pytest.raises(ValueError):
+        rs.decode(word, 4, [99])
+    with pytest.raises(rs.RSError):
+        rs.decode(word, 4, [0, 1, 2, 3, 4])

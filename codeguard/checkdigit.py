@@ -118,7 +118,6 @@ def verhoeff_valid(code: str) -> bool:
     return _ok(lambda: _verhoeff(_clean(code, r"[0-9]{2,}")) == 0)
 
 
-# Mã tự chọn: ISSN
 def issn_check(body: str) -> str:
     body = _clean(body, r"[0-9]{7}")
     r = -sum((8 - i) * int(c) for i, c in enumerate(body)) % 11

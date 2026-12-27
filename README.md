@@ -65,11 +65,9 @@ GitHub Actions (`.github/workflows/ci.yml`) chạy mypy, kiểm thử, đo độ
 | `bench.py` | Hiệu năng CRC-32 trước và sau tối ưu | `results/n2_bench.md` |
 | `lt_experiment.py` | Chi phí giải mã LT | `results/lt.md` |
 
-Độ phủ kiểm thử (N4) lưu ở `results/n4.md`.
-
 ## Chứng minh hình thức
 
-`lean/ISBN10.lean` chứng minh ISBN-10 phát hiện mọi lỗi sai một chữ số và đổi chỗ hai chữ số kề. Cần Lean 4.15.0:
+`lean/ISBN10.lean` chứng minh ISBN-10 phát hiện mọi lỗi sai một chữ số và đổi chỗ hai chữ số kề:
 
 ```
 lean lean/ISBN10.lean

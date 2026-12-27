@@ -119,7 +119,6 @@ def decode(word: bytes, nsym: int, erasures=()) -> bytes:
     if len(lam) - 1 != length or 2 * length - f > nsym:
         raise RSError("không sửa được")
 
-    # Tìm kiếm Chien
     found = [i for i in range(n) if _poly_eval(lam, EXP[255 - (n - 1 - i)]) == 0]
     if len(found) != length:
         raise RSError("không sửa được")

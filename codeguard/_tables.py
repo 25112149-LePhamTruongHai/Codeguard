@@ -3,7 +3,6 @@
 QR_BLOCKS: trích từ segno (giấy phép BSD), theo ISO/IEC 18004.
 IBAN_LENGTHS: trích từ python-stdnum (SWIFT IBAN Registry).
 """
-# (phiên bản, mức) -> ((số khối, tổng byte mỗi khối, byte dữ liệu mỗi khối), ...)
 QR_BLOCKS = {
     (1, "L"): ((1, 26, 19),),
     (1, "M"): ((1, 26, 16),),
